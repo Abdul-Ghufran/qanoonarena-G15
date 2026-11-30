@@ -1,0 +1,125 @@
+{
+  "M3": {
+    "T1": {
+      "gold_retrieved": 0.95,
+      "gold_seen": 0.95,
+      "kw_in_memory": 0.2,
+      "mem_tokens": 23.95,
+      "prompt_tokens": 1009.75
+    },
+    "all": {
+      "gold_retrieved": 0.988,
+      "gold_seen": 0.988,
+      "kw_in_memory": 0.8,
+      "mem_tokens": 73.93,
+      "prompt_tokens": 1233.2
+    },
+    "T2": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 1.0,
+      "mem_tokens": 64.45,
+      "prompt_tokens": 1703.35
+    },
+    "T3": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 1.0,
+      "mem_tokens": 92.35,
+      "prompt_tokens": 1118.2
+    },
+    "T4": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 1.0,
+      "mem_tokens": 140.4,
+      "prompt_tokens": 1345.45
+    },
+    "T5": {
+      "mem_tokens": 48.5,
+      "prompt_tokens": 989.25
+    }
+  },
+  "M3:nolaw": {
+    "T1": {
+      "gold_retrieved": 0.95,
+      "gold_seen": 0.95,
+      "kw_in_memory": 0.2,
+      "mem_tokens": 6.2,
+      "prompt_tokens": 992.25
+    },
+    "all": {
+      "gold_retrieved": 0.988,
+      "gold_seen": 0.988,
+      "kw_in_memory": 0.312,
+      "mem_tokens": 34.33,
+      "prompt_tokens": 1193.94
+    },
+    "T2": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 0.05,
+      "mem_tokens": 27.3,
+      "prompt_tokens": 1666.1
+    },
+    "T3": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 1.0,
+      "mem_tokens": 74.35,
+      "prompt_tokens": 1100.2
+    },
+    "T4": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 0.0,
+      "mem_tokens": 63.8,
+      "prompt_tokens": 1269.05
+    },
+    "T5": {
+      "mem_tokens": 0.0,
+      "prompt_tokens": 942.1
+    }
+  },
+  "M3:budget=128": {
+    "T1": {
+      "gold_retrieved": 0.95,
+      "gold_seen": 0.95,
+      "kw_in_memory": 0.2,
+      "mem_tokens": 23.95,
+      "prompt_tokens": 1009.75
+    },
+    "all": {
+      "gold_retrieved": 0.988,
+      "gold_seen": 0.988,
+      "kw_in_memory": 0.675,
+      "mem_tokens": 64.16,
+      "prompt_tokens": 1223.43
+    },
+    "T2": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 1.0,
+      "mem_tokens": 64.45,
+      "prompt_tokens": 1703.35
+    },
+    "T3": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 0.75,
+      "mem_tokens": 80.3,
+      "prompt_tokens": 1106.15
+    },
+    "T4": {
+      "gold_retrieved": 1.0,
+      "gold_seen": 1.0,
+      "kw_in_memory": 0.75,
+      "mem_tokens": 103.6,
+      "prompt_tokens": 1308.65
+    },
+    "T5": {
+      "mem_tokens": 48.5,
+      "prompt_tokens": 989.25
+    }
+  }
+}

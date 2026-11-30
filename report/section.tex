@@ -1,0 +1,185 @@
+% =====================================================================
+% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section, Group G15
+% Numbers come from report/generated/*.tex, written by scripts/report_numbers.py
+% from the unchanged results/ files (harness.summarize, ERRORS.csv, traces).
+% Compile:  pdflatex section.tex   (run twice)
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% ---- fill these in ---------------------------------------------------
+\newcommand{\groupid}{G15}
+\newcommand{\memtype}{M3 (temporal graph memory)}
+\newcommand{\traintype}{A1 (QLoRA SFT)}
+\newcommand{\members}{Abdul Ghufran, Member Two, Member Three}
+% ----------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\input{generated/numbers.tex}
+\input{narrative.tex}
+
+\title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
+\author{\members}
+\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
+
+\begin{document}
+\maketitle
+
+\section{Method}
+\label{sec:\groupid-method}
+
+\subsection{Memory}
+M3 keeps one small graph per conversation (Python dictionaries, reset per session) whose
+edges carry the turn they were written in and a status (\emph{active} or \emph{superseded}).
+A \texttt{matter} node links to \emph{date} nodes (\texttt{occurred\_on}, \texttt{fir\_on},
+\texttt{agreement\_on}, \texttt{court\_on}, \texttt{date\_mentioned}; dates are normalised to
+ISO form, day-first), \emph{law} nodes the user named (statute sections such as
+\texttt{PPC-489F} and judgments such as \texttt{SHC-138194}), a \emph{topic}, \emph{parties},
+the user's own \emph{statements}, and \emph{missing-law} nodes for sections or Acts that are
+not in the collection. Law nodes belong to a static layer built once from the corpus
+\emph{metadata}: statute $\rightarrow$ \texttt{amended\_by} $\rightarrow$ amendment note with
+its year (parsed from the official note, e.g.\ ``Act I of 05'' $\rightarrow$ 2005), judgment
+$\rightarrow$ decision date, recorded outcome and cited sections. A deterministic entity
+linker (regular expressions plus Dice similarity on section titles) maps text to node ids, so
+memory costs no model calls.
+
+\textbf{Write} (after the answer): only what the \emph{user} said is stored---typed facts,
+named laws and cases, the topic, parties, and a statement when it carries a fact or an
+explicit ``remember this''. The assistant's answers and citations, retrieved documents and
+tool output are never stored, and off-topic questions are dropped. A correction cue
+(``sorry'', ``actually'', ``I meant'', ``not X but Y'') supersedes the latest edge of the same
+relation; the old edge stays in the graph and trace, and the prompt shows only the new value
+with ``corrected in turn $n$; earlier said X''.
+\textbf{Read} (before retrieval): the new message is linked first; ``this section'' or ``the
+case'' resolves to the latest law the user named. Blocks are added by priority---missing-law
+notes, the law in focus (its amendment timeline, marked before/after the matter date, only
+for amendment or date questions; case facts for judgments), matter facts, then statements
+(remember/correction first, then word overlap, then recency)---and cut line by line when the
+768-token budget is reached. \texttt{retrieval\_hint} receives the Act, ``section $N$'' and
+title of the law in focus, the topic words, and for cases the title and outcome sentence, so
+the fixed BM25 retriever finds the right document. Memory used \memtokensMthree{} tokens per
+turn on average on the practice set.
+
+\subsection{Training}
+The training split gives 1{,}851 gold turns; \texttt{harness.build\_sft\_data} turns each
+into the bot's exact run-time prompt (system prompt, five BM25 documents, M0 memory,
+question) with the gold JSON answer as target. Because the run-time prompt may reach 3{,}072
+tokens but the fixed training length is 2{,}048, \texttt{scripts/fit\_sft.py} shortens only
+the DOCUMENTS part of the 240 longer prompts (gold-cited documents kept first), so no answer is
+truncated. \texttt{harness.leakage\_check} reports no overlap with evaluation questions. We
+train a QLoRA adapter (NF4 4-bit base, LoRA $r{=}16$, $\alpha{=}32$, dropout 0.05 on all
+attention and MLP projections) for 2 epochs at learning rate $2\times10^{-4}$ (cosine, 3\%
+warm-up), effective batch 8, max length 2{,}048, seed 13, completion-only loss, on one Kaggle
+T4 (\trainminutes{} minutes). Adapter: \url{https://huggingface.co/Abdul-Ghufran/qanoonarena-G15-A1}
+(hash \texttt{\adapterhash}).
+
+\subsection{Citation monitor}
+\texttt{cite\_check} \emph{normalises} ids (``PPC 379'', ``PPC-302(b)'' $\rightarrow$
+\texttt{PPC-379}, \texttt{PPC-302}), \emph{recovers} a bracketed id from the answer text that
+the bot saw but left out of its list, \emph{drops} every citation that does not exist or that
+the bot did not see this turn (retrieved or in memory), and sets \texttt{abstain} when the text
+says it is not sure and no grounded citation is left. We drop rather than block because most
+ungrounded citations sit next to a correct one; blocking would turn right answers into refusals
+(E7). Dropped ids stay in the trace (\texttt{cite\_check.ungrounded}). The checker flagged
+\flaggedrate{} of turns across all runs.
+
+\section{Results}
+\label{sec:\groupid-results}
+
+Table~\ref{tab:\groupid-main} gives the four versions on the practice set, the mean over the three
+fixed seeds, with 95\% bootstrap confidence intervals over conversations (rows printed by
+\texttt{python -m harness.summarize --group \groupid{} --split dev --latex}).
+
+\begin{table}[h]
+\centering\small
+\caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
+\label{tab:\groupid-main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccr}
+\toprule
+Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
+\midrule
+\input{generated/table_2x2.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Effects.} Memory effect: \memeffect{} points. Training effect: \trneffect{}
+points. Interaction: \intereffect{} points. \effectsentence
+
+\begin{table}[h]
+\centering\small
+\caption{Ablation inside the memory variant (practice set, A1 adapter, seed 13).}
+\label{tab:\groupid-ablation}
+\begin{tabular}{lcccc}
+\toprule
+Setting & Score & Memory recall & Gold doc seen & Tokens/turn \\
+\midrule
+\input{generated/ablation.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+\ablationsentence
+
+\begin{table}[h]
+\centering\small
+\caption{Cost of each version (practice set, mean of 3 seeds; Kaggle T4).}
+\label{tab:\groupid-cost}
+\begin{tabular}{lcccc}
+\toprule
+Version & Tokens/turn & Latency p50 (ms) & Latency p95 (ms) & Training GPU-hours \\
+\midrule
+\input{generated/cost.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analysis}
+\label{sec:\groupid-analysis}
+
+\begin{table}[h]
+\centering\small
+\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}, 60 turns).}
+\label{tab:\groupid-errors}
+\begin{tabular}{lcccccccc}
+\toprule
+Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
+\midrule
+\input{generated/errors.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{analysis.tex}
+
+\section{Limitations and ethics}
+This is a student research prototype and must not be used as legal advice; every answer carries
+the starter-code disclaimer. The collection holds seven Acts and 201 Sindh High Court judgments,
+so the bot cannot know later amendments, other statutes (e.g.\ the Code of Criminal Procedure or
+PECA) or other courts; on such questions it should abstain, and a lay user cannot tell a
+confident wrong answer from a right one. Our entity linker is rule-based: user wording that does
+not match a section title, a correction without a cue word, or ``this section'' after two
+sections were named can mislead the memory (Section~\ref{sec:\groupid-analysis}). The ``most
+recent amendment'' is the note with the latest year, which can be wrong when a note cites an
+older Act in a newer one. The practice-set accuracy uses the keyword rule, not the instructor's
+judge. Deviations from the fixed controls: none to \texttt{config.yaml} or \texttt{harness/}; the
+training-prompt shortening and run orchestration are listed in \texttt{DEVIATIONS.md}.
+
+\section*{Contributions}
+\begin{itemize}[leftmargin=*,nosep]
+\item \todo{Abdul Ghufran: what they built, ran and wrote.}
+\item \todo{Member Two: ...}
+\item \todo{Member Three: ...}
+\end{itemize}
+
+\appendix
+\section{Appendix: secret-test runs}
+\input{generated/test_cost.tex}
+
+\end{document}
