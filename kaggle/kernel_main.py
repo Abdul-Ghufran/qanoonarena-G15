@@ -67,7 +67,8 @@ if CFG.get("test"):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", QA_TRAIN_MAX_STEPS="3")
     sh("python -m harness.evaluate --group T --memory M3 --adapter A0 --split dev --limit 3 --seed 13", env=env)
     sh("python -m harness.build_sft_data --out data_sft.jsonl && python scripts/fit_sft.py data_sft.jsonl data_sft_fit.jsonl"
-       " && python scripts/train_sft.py --data data_sft_fit.jsonl --out adapters/a1", env=env)
+       " && torchrun --nproc_per_node 2 scripts/train_sft.py --data data_sft_fit.jsonl --out adapters/a1",
+       env=dict(env, CUDA_VISIBLE_DEVICES="0,1"))
     sh(f"python -m harness.evaluate --group T --memory M3 --adapter A1 --adapter-path {ADAPTER} --split dev --limit 3 --seed 13", env=env)
     sh("cat results/T_*.json")
     raise SystemExit(0)
@@ -87,7 +88,10 @@ if CFG.get("train"):
     ok = sh("python -m harness.build_sft_data --out data_sft.jsonl") == 0
     ok = ok and sh("python scripts/fit_sft.py data_sft.jsonl data_sft_fit.jsonl") == 0
     ok = ok and sh("python -m harness.leakage_check data_sft_fit.jsonl | tee leakage_check.txt") == 0
-    ok = ok and sh("python scripts/train_sft.py --data data_sft_fit.jsonl --out adapters/a1", env=env) == 0
+    trainer = "torchrun --nproc_per_node 2" if CFG.get("ddp") else "python"
+    if CFG.get("ddp"):
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES="0,1")
+    ok = ok and sh(f"{trainer} scripts/train_sft.py --data data_sft_fit.jsonl --out adapters/a1", env=env) == 0
     if not ok or not os.path.exists(ADAPTER + "/adapter_config.json"):
         open(W + "/TRAIN_FAILED", "w").write("training failed")
         status(train="failed")

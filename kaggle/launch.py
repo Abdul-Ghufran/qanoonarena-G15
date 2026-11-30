@@ -32,13 +32,12 @@ A0 = ["M0+A0", "M3+A0"]
 A1 = ["M0+A1", "M3+A1"]
 KERNELS = {
     "test": {"test": True},
-    # GPU 0 trains A1 then runs half of the A1 test jobs; GPU 1 runs the A0 dev jobs, then the other half
-    "train": {"train": True, "main_gpus": "0",
-              "jobs": ["M3+A1:test:13", "M0+A1:test:13", "M0+A1:test:2026"],
-              "side_jobs": seeds_first(A0, "dev") + ["M3+A1:test:42", "M0+A1:test:42", "M3+A1:test:2026"]},
-    # the A0 secret-test runs on both GPUs, after the real-model smoke gate
-    "a0test": {"smoke": True, "main_gpus": "0,1", "jobs": seeds_first(A0, "test")},
-    # needs the training kernel's output (adapter): A1 dev runs and the memory experiment
+    # A1 training on both T4s (data parallel, effective batch 8)
+    "train": {"train": True, "ddp": True},
+    # real-model smoke gate, then the A0 secret-test runs, then the A0 dev runs (both GPUs)
+    "a0": {"smoke": True, "main_gpus": "0,1", "jobs": seeds_first(A0, "test") + seeds_first(A0, "dev")},
+    # need the training kernel's output (the adapter)
+    "a1test": {"main_gpus": "0,1", "jobs": seeds_first(A1, "test"), "sources": ["train"], "stop_starting_after": 9.5},
     "a1dev": {"main_gpus": "0,1", "jobs": seeds_first(A1, "dev"), "sources": ["train"],
               "experiments": {"G15nolaw": {"QA_M3_VARIANT": "nolaw"}, "G15b128": {"QA_M3_BUDGET": "128"}}},
 }

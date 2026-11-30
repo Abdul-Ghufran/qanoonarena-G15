@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+LOCAL_RANK = 0
 
 
 def make_args(cls, **kw):
@@ -62,6 +63,11 @@ def main():
     from trl import SFTConfig, SFTTrainer
 
     cfg = yaml.safe_load(open(ROOT / "harness" / "config.yaml"))
+    # Optional data parallel on 2 GPUs (torchrun --nproc_per_node 2): each GPU holds its own 4-bit copy and
+    # gradient accumulation is divided by the number of GPUs, so the effective batch stays 8.
+    global LOCAL_RANK
+    LOCAL_RANK = int(os.environ.get("LOCAL_RANK", 0))
+    world = int(os.environ.get("WORLD_SIZE", 1))
     T, BASE, SEED = cfg["training"], cfg["model"]["base_model"], cfg["seeds"][0]
     assert torch.cuda.is_available(), "QLoRA training needs a CUDA GPU"
     gpu = torch.cuda.get_device_name(0)
@@ -77,7 +83,7 @@ def main():
         tok.pad_token = tok.eos_token
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                              bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)
-    model = AutoModelForCausalLM.from_pretrained(BASE, quantization_config=bnb, device_map={"": 0},
+    model = AutoModelForCausalLM.from_pretrained(BASE, quantization_config=bnb, device_map={"": LOCAL_RANK},
                                                  torch_dtype=torch.float16)
     model.config.use_cache = False
     lora = LoraConfig(r=T["lora_r"], lora_alpha=T["lora_alpha"], lora_dropout=T["lora_dropout"],
@@ -85,9 +91,10 @@ def main():
                       task_type="CAUSAL_LM")
     args = make_args(SFTConfig,
                      output_dir="outputs/sft", num_train_epochs=T["epochs"], learning_rate=T["learning_rate"],
-                     per_device_train_batch_size=1, gradient_accumulation_steps=8, lr_scheduler_type="cosine",
+                     per_device_train_batch_size=1, gradient_accumulation_steps=8 // world, lr_scheduler_type="cosine",
                      warmup_ratio=0.03, logging_steps=10, save_strategy="no", fp16=True, bf16=False,
-                     gradient_checkpointing=True, max_length=T["max_seq_len"], completion_only_loss=True,
+                     gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
+                     ddp_find_unused_parameters=False, max_length=T["max_seq_len"], completion_only_loss=True,
                      seed=SEED, report_to="none",
                      **({"max_steps": int(os.environ["QA_TRAIN_MAX_STEPS"])} if os.environ.get("QA_TRAIN_MAX_STEPS") else {}))
     trainer = make_trainer(SFTTrainer, model=model, args=args, train_dataset=ds, processing_class=tok,
@@ -95,13 +102,15 @@ def main():
     t0 = time.time()
     trainer.train()
     minutes = (time.time() - t0) / 60
+    if not trainer.is_world_process_zero():
+        return
     out = Path(a.out)
     trainer.model.save_pretrained(out)
     tok.save_pretrained(out)
 
     hist = [h for h in trainer.state.log_history if "loss" in h]
-    log = {"base_model": BASE, "gpu": gpu, "n_gpus_used": 1, "train_minutes": round(minutes, 1),
-           "gpu_hours": round(minutes / 60, 3), "n_examples": len(rows), "data_file": a.data,
+    log = {"base_model": BASE, "gpu": gpu, "n_gpus_used": world, "train_minutes": round(minutes, 1),
+           "gpu_hours": round(world * minutes / 60, 3), "effective_batch": world * (8 // world), "n_examples": len(rows), "data_file": a.data,
            "settings": T, "seed": SEED, "python": platform.python_version(),
            "versions": {m: __import__(m).__version__ for m in ("torch", "transformers", "peft", "trl")},
            "loss_history": [{"step": h["step"], "epoch": h.get("epoch"), "loss": h["loss"]} for h in hist],
