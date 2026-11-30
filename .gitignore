@@ -11,3 +11,5 @@ data_sft*.jsonl
 report/*.aux
 report/*.log
 report/*.out
+logs/
+data_sft_fit.jsonl
