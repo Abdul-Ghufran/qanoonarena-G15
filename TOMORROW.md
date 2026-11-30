@@ -25,6 +25,7 @@ Colab works too (Runtime > T4 GPU; secrets in the key icon panel) but stops when
 | B | `kaggle-a0test` | `eval` | `test-A0` | False | M0+A0 and M3+A0 on the secret test × 3 seeds | 5–8 h |
 | C | `kaggle-dev` | `eval` | `dev-A0` | True | real smoke gate, then M0+A0 and M3+A0 on dev × 3 seeds | 2–3 h |
 | D (after A has uploaded the adapter) | `kaggle-devA1` | `eval` | `dev-A1` | False | M0+A1 and M3+A1 on dev × 3 seeds | 1.5–2.5 h |
+| E (after the adapter, optional but gives Step 5.2 marks) | `kaggle-exp` | `eval` | `""` | False | set `EXPERIMENT = "nolaw"` and run; then a second run with `EXPERIMENT = "budget128"` and MACHINE `kaggle-exp2` (memory experiment, M3+A1 on dev, seed 13) | 2 × 30–45 min |
 
 Kaggle gives each account 30 GPU-hours per week; if one account is not enough, run B, C and D from the other
 group members' Kaggle accounts (same secrets). If time gets short, the **secret-test runs (A, B) come first**; they
