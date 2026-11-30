@@ -82,7 +82,7 @@ def push(name):
     k.mkdir(parents=True)
     src = (ROOT / "kaggle" / "kernel_main.py").read_text(encoding="utf-8")
     run_cfg = {key: v for key, v in cfg.items() if key != "sources"}
-    src = src.replace("CFG = {}  # replaced by launch.py", "CFG = " + json.dumps(run_cfg), 1)
+    src = src.replace("CFG = {}  # replaced by launch.py", "CFG = " + repr(run_cfg), 1)
     (k / "kernel.py").write_text(src, encoding="utf-8")
     meta = {"id": f"{USER}/g15-{name}", "title": f"g15-{name}", "code_file": "kernel.py", "language": "python",
             "kernel_type": "script", "is_private": "true", "enable_gpu": "true", "enable_tpu": "false",
