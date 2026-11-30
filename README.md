@@ -1,3 +1,20 @@
+# QanoonArena — Group G15 (M3 temporal graph memory + A1 QLoRA SFT)
+
+| What | Where |
+| --- | --- |
+| M3 memory (read/write nodes, temporal graph, corrections) | [agent/memory/m3_temporal.py](agent/memory/m3_temporal.py), [agent/memory/law_graph.py](agent/memory/law_graph.py), rules in [MEMORY.md](MEMORY.md) |
+| Citation checker (normalise + drop ungrounded) | [agent/cite_check.py](agent/cite_check.py) |
+| A1 training (data fitting, QLoRA SFT) | [scripts/fit_sft.py](scripts/fit_sft.py), [scripts/train_sft.py](scripts/train_sft.py), [MODEL_CARD.md](MODEL_CARD.md), adapter: https://huggingface.co/Abdul-Ghufran/qanoonarena-G15-A1 |
+| GPU runs (Kaggle T4 x2) | [kaggle/launch.py](kaggle/launch.py), [kaggle/kernel_main.py](kaggle/kernel_main.py), [scripts/run_jobs.py](scripts/run_jobs.py); Colab/Kaggle notebook: [notebooks/G15_gpu_pipeline.ipynb](notebooks/G15_gpu_pipeline.ipynb) |
+| Monitoring | traces in `traces/` + bundle in `submission/`, Phoenix replay [scripts/replay_to_phoenix.py](scripts/replay_to_phoenix.py), dashboard [scripts/dashboard.py](scripts/dashboard.py) → `dashboard/`, automatic test: `.github/workflows/regression.yml` (mock) + `scripts/pre-push` (real model) |
+| Errors, deviations | [ERRORS.csv](ERRORS.csv) (helper: [scripts/propose_errors.py](scripts/propose_errors.py)), [DEVIATIONS.md](DEVIATIONS.md) |
+| Memory experiment | [scripts/memory_probe.py](scripts/memory_probe.py) (model-free) and runs `G15nolaw`, `G15b128` |
+| Report | [report/section.tex](report/section.tex) → `report/section.pdf` (numbers from [scripts/report_numbers.py](scripts/report_numbers.py)) |
+
+Reproduce one version: `python -m harness.evaluate --group G15 --memory M3 --adapter A1 --adapter-path Abdul-Ghufran/qanoonarena-G15-A1 --split test --questions secret_test_questions.jsonl --all-seeds`
+
+---
+
 # QanoonArena starter kit — AI-4016 Assignment 3
 
 This repository is your starting point for Assignment 3. It contains a working legal
