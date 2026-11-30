@@ -45,17 +45,20 @@ def done(group: str, job: str) -> bool:
     return (ROOT / "results" / f"{group}_{cfg}_{split}_s{seed}.json").exists()
 
 
-def command(group: str, job: str, adapter_path: str | None) -> list[str]:
+def command(group: str, job: str, adapter_path: str | None, backend: str | None = None) -> list[str]:
     cfg, split, seed = job.split(":")
     mem, ad = cfg.split("+")
     cmd = [sys.executable, "-m", "harness.evaluate", "--group", group, "--memory", mem, "--adapter", ad,
            "--split", split, "--seed", seed, "--quiet"]
     if split == "test":
         cmd += ["--questions", SECRET]
+    if backend:
+        cmd += ["--backend", backend]
     if ad != "A0":
-        if not adapter_path:
+        if not adapter_path and backend != "mock":
             raise SystemExit(f"{job} needs --adapter-path")
-        cmd += ["--adapter-path", adapter_path]
+        if adapter_path:
+            cmd += ["--adapter-path", adapter_path]
     return cmd
 
 
@@ -88,6 +91,10 @@ def main():
     p.add_argument("--adapter-path", default=None)
     p.add_argument("--gpus", type=int, default=None, help="number of GPUs to use (default: all)")
     p.add_argument("--push", action="store_true")
+    p.add_argument("--gpu-ids", default=None, help="comma-separated GPU ids to use, e.g. 1 (default: 0..gpus-1)")
+    p.add_argument("--stop-starting-after", type=float, default=None,
+                   help="hours; do not START new jobs after this (keeps a session under its time limit)")
+    p.add_argument("--backend", default=None, help="only for pipeline tests (mock); real runs use hf")
     a = p.parse_args()
     jobs = [j for j in a.jobs.split(",") if j] or preset(a.preset, a.memory)
     todo = [j for j in jobs if not done(a.group, j)]
@@ -98,20 +105,25 @@ def main():
             a.gpus = max(1, torch.cuda.device_count())
         except Exception:
             a.gpus = 1
+    gpu_ids = [int(x) for x in a.gpu_ids.split(",")] if a.gpu_ids else list(range(a.gpus))
+    t_start = time.time()
     (ROOT / "logs").mkdir(exist_ok=True)
     running: dict[int, tuple[str, subprocess.Popen, float, object]] = {}
     queue = list(todo)
     while queue or running:
-        for gpu in range(a.gpus):
+        if a.stop_starting_after and (time.time() - t_start) / 3600 > a.stop_starting_after and queue:
+            print(f"time limit reached, not starting {len(queue)} jobs: {queue}", flush=True)
+            queue = []
+        for gpu in gpu_ids:
             if gpu not in running and queue:
                 job = queue.pop(0)
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONUNBUFFERED="1")
                 log = open(ROOT / "logs" / f"{job.replace(':', '_').replace('+', '-')}.log", "w")
-                proc = subprocess.Popen(command(a.group, job, a.adapter_path), cwd=ROOT, env=env,
+                proc = subprocess.Popen(command(a.group, job, a.adapter_path, a.backend), cwd=ROOT, env=env,
                                         stdout=log, stderr=subprocess.STDOUT)
                 running[gpu] = (job, proc, time.time(), log)
                 print(f"[gpu {gpu}] start {job}", flush=True)
-        time.sleep(15)
+        time.sleep(15 if a.backend != "mock" else 1)
         for gpu, (job, proc, t0, log) in list(running.items()):
             if proc.poll() is None:
                 continue
