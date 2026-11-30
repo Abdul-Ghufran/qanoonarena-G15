@@ -37,7 +37,9 @@ if not os.path.exists(R):
     sh(f"git clone -q {bundle[0]} {R}", check=True)
 os.chdir(R)
 sh("git log --oneline -1")
-sh("pip install -q 'trl>=0.20,<1' 'datasets>=2.19' bitsandbytes 'peft>=0.13' 'langgraph>=0.4,<2' pyyaml accelerate")
+# The harness targets transformers 4.x (apply_chat_template returns a tensor); Kaggle ships 5.x, so pin 4.x.
+sh("pip install -q 'transformers>=4.51,<5' 'trl>=0.20,<0.26' 'peft>=0.13,<0.18' 'datasets>=2.19' bitsandbytes "
+   "'langgraph>=0.4,<2' pyyaml 'accelerate<2'", check=True)
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
 sh("python -c \"import torch,transformers,peft;print(torch.__version__,transformers.__version__,peft.__version__)\"")
 status(cfg=CFG, started=time.strftime("%Y-%m-%d %H:%M:%S"))
@@ -60,6 +62,16 @@ def jobs_cmd(jobs, gpu_ids, group="G15", hours=None):
 
 limit = CFG.get("stop_starting_after", 9.5)
 side = None
+if CFG.get("test"):
+    # quick pipeline check: 2 sessions per version and 3 training steps
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", QA_TRAIN_MAX_STEPS="3")
+    sh("python -m harness.evaluate --group T --memory M3 --adapter A0 --split dev --limit 3 --seed 13", env=env)
+    sh("python -m harness.build_sft_data --out data_sft.jsonl && python scripts/fit_sft.py data_sft.jsonl data_sft_fit.jsonl"
+       " && python scripts/train_sft.py --data data_sft_fit.jsonl --out adapters/a1", env=env)
+    sh(f"python -m harness.evaluate --group T --memory M3 --adapter A1 --adapter-path {ADAPTER} --split dev --limit 3 --seed 13", env=env)
+    sh("cat results/T_*.json")
+    raise SystemExit(0)
+
 if CFG.get("side_jobs"):
     # runs on GPU 1 while GPU 0 trains; A1 jobs in the second list wait for the adapter
     first = [j for j in CFG["side_jobs"] if "+A1" not in j]

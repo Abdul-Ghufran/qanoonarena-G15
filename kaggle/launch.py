@@ -31,6 +31,7 @@ def seeds_first(configs, split):
 A0 = ["M0+A0", "M3+A0"]
 A1 = ["M0+A1", "M3+A1"]
 KERNELS = {
+    "test": {"test": True},
     # GPU 0 trains A1 then runs half of the A1 test jobs; GPU 1 runs the A0 dev jobs, then the other half
     "train": {"train": True, "main_gpus": "0",
               "jobs": ["M3+A1:test:13", "M0+A1:test:13", "M0+A1:test:2026"],

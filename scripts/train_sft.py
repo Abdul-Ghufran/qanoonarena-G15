@@ -88,7 +88,8 @@ def main():
                      per_device_train_batch_size=1, gradient_accumulation_steps=8, lr_scheduler_type="cosine",
                      warmup_ratio=0.03, logging_steps=10, save_strategy="no", fp16=True, bf16=False,
                      gradient_checkpointing=True, max_length=T["max_seq_len"], completion_only_loss=True,
-                     seed=SEED, report_to="none")
+                     seed=SEED, report_to="none",
+                     **({"max_steps": int(os.environ["QA_TRAIN_MAX_STEPS"])} if os.environ.get("QA_TRAIN_MAX_STEPS") else {}))
     trainer = make_trainer(SFTTrainer, model=model, args=args, train_dataset=ds, processing_class=tok,
                            peft_config=lora)
     t0 = time.time()
