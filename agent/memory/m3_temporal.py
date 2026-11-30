@@ -24,6 +24,7 @@ title, topic words, case title) so the fixed BM25 retriever finds the right sect
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -102,11 +103,19 @@ class TemporalGraphMemory(Memory):
     backend = None
     seed = 13
 
-    def __init__(self, law: LawIndex | None = None, show_all_amendments: bool = True):
+    def __init__(self, law: LawIndex | None = None, show_all_amendments: bool = True,
+                 variant: str | None = None, budget_cap: int | None = None):
         self.graphs: dict[str, SessionGraph] = {}
         self._law = law
-        # experiment switch (Step 5): render the full amendment timeline, or only the latest note
         self.show_all_amendments = show_all_amendments
+        # Step 5 memory experiment. Unset = the submitted M3. Experiment runs use a separate
+        # --group id (G15exp) so they never mix with the submitted results.
+        #   QA_M3_VARIANT=nolaw : keep only the user's own facts (no law-node attributes:
+        #                         amendment timeline, case facts, "not in collection" notes)
+        #   QA_M3_BUDGET=<n>    : use at most n memory tokens (smaller memory size)
+        self.variant = (variant if variant is not None else os.environ.get("QA_M3_VARIANT", "full")).lower()
+        cap = budget_cap if budget_cap is not None else os.environ.get("QA_M3_BUDGET")
+        self.budget_cap = int(cap) if cap else None
 
     @property
     def law(self) -> LawIndex:
@@ -134,7 +143,8 @@ class TemporalGraphMemory(Memory):
         outside = [] if found else self.law.outside_laws(text)
         topic = None
         m = TOPIC.search(text)
-        if m and len(toks(m.group(1))) >= 2 and not BAD_TOPIC.search(m.group(1)):
+        words = toks(m.group(1)) if m else []
+        if m and (len(words) >= 2 or (len(words) == 1 and len(words[0]) >= 5)) and not BAD_TOPIC.search(m.group(1)):
             topic = m.group(1).strip().rstrip(".")[:160]
         parties = [p.strip().lower() for p in PARTY.findall(text) if 2 < len(p.strip()) < 30]
         return {"laws": found, "missing": missing, "unresolved": unresolved, "cases": cases,
@@ -219,6 +229,8 @@ class TemporalGraphMemory(Memory):
 
     # ================================================================== read
     def _law_lines(self, node: LawNode, full: bool, matter_date: str | None) -> list[str]:
+        if self.variant == "nolaw":          # experiment: the law node without its attributes
+            return [f"[{node.doc_id}] {node.label()}."]
         if node.kind == "judgment":
             lines = [f"[{node.doc_id}] {node.title}; {node.court}; decided {node.date}."]
             if node.outcome:
@@ -251,7 +263,11 @@ class TemporalGraphMemory(Memory):
 
     def read(self, session_id, query, budget_tokens, count_tokens) -> MemoryRead:
         g = self._g(session_id)
+        if self.budget_cap:
+            budget_tokens = min(budget_tokens, self.budget_cap)
         link = self._link(query, g)
+        if self.variant == "nolaw":
+            link["missing"], link["outside"] = [], []
         refers_back = bool(PAST_REF.search(query))
         asks_amend = bool(AMEND_Q.search(query))
         items: list[dict] = []
