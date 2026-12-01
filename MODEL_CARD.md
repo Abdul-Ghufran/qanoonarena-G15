@@ -26,7 +26,7 @@ Repeat exactly: `python -m harness.build_sft_data --out data_sft.jsonl && python
 | Epochs | 2 |
 | LoRA r / alpha / dropout | 16 / 32 / 0.05 |
 | Learning rate (SFT) | 2e-4, cosine schedule, 3% warm-up |
-| Batch | 1 per device × 8 gradient accumulation = 8 |
+| Batch | effective 8 (2 GPUs × 1 per device × 4 gradient accumulation) |
 | Max sequence length | 2048 |
 | Precision | 4-bit NF4 base with double quantisation, fp16 compute, gradient checkpointing |
 | Seed | 13 |
@@ -34,10 +34,10 @@ Repeat exactly: `python -m harness.build_sft_data --out data_sft.jsonl && python
 ## Cost
 | Item | Value |
 | --- | --- |
-| GPU | Kaggle NVIDIA Tesla T4 16 GB (one GPU of a T4 x2 session) |
-| Training time (wall clock) | TRAIN_MINUTES min |
-| GPU-hours | TRAIN_GPUH |
-| Software | TRAIN_VERSIONS |
+| GPU | Kaggle 2 × NVIDIA Tesla T4 16 GB, data parallel (`torchrun --nproc_per_node 2`; batch 1 × grad. accumulation 4 per GPU = effective batch 8, as in the single-GPU recipe) |
+| Training time (wall clock) | 236.9 min (463 optimizer steps, 2 epochs; final logged loss 0.153, mean train loss 0.206) |
+| GPU-hours | 7.90 (2 GPUs × 3.95 h) |
+| Software | torch 2.11.0+cu130, transformers 4.57.6, peft 0.17.1, trl 0.25.1 (from `training/training_log.json`) |
 
 ## Training curves
 ![SFT training loss](report/figures/sft_loss.png)
