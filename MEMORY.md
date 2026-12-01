@@ -63,7 +63,12 @@ Laws and cases named by the user:
   Most recent amendment of PPC-17: year 1960, by: The original words "any part of British India" have successively been amended by A. O., 1949, Sch., and the Central Laws (Statute Reform) Ordinance, 1960 (21 of 1960), s. 3 and 2nd Sch. (w.e.f. 14th October, 1955), to read as above.
 ```
   retrieval_hint: `Pakistan Penal Code, 1860 section 17 "Government"` → PPC-17 is retrieved.
-* Answer: see `report/examples.md` (filled from the real-model trace).
+* Real trace (`traces/G15_M3+A0_dev_s13_*`): retrieved `PPC-17, PPC-462O, PPC-14, CA-17, PPC-21`; answer:
+  "Yes, section 17 has been amended. The most recent amendment was made by the Central Laws (Statute Reform)
+  Ordinance, 1960 (21 of 1960) ..." citing `[PPC-17]` → correct.
+* The same session with **M0** (`traces/G15_M0+A0_dev_s13_*`): the 2-turn window holds only turns 2–3, the
+  retrieval query has no section, BM25 returns five unrelated judgments and the bot abstains:
+  "The documents do not contain information regarding amendments to Section 17 ..." (error E3/E7).
 
 ### Example 2: the user corrects an earlier fact
 Turns: (1) "Someone took my mobile phone from my shop on 3 March 2025." (2) "I know who did it. It was my
@@ -84,9 +89,13 @@ What the user said earlier:
 * Only the corrected date reaches the model; the old one is visible in the trace only.
 
 ### Example 3: where our memory still fails, and why
-Dev sessions DEV-T3-0053/0054 ("a matter about defamation", "... about sedition") were missed by the first
-version because a topic had to contain two content words; the fix accepts one long word. Remaining known
-failures: (a) a topic phrased in the user's own words ("my phone was snatched at gunpoint") does not match a
+DEV-T1-0002 (real trace, M3+A0, all seeds): "Which section of the Transfer of Property Act, 1882 deals with
+accession to mortgaged property?" The outside-law detector matched the substring "Property Act, 1882" and
+`memory_read` wrote a wrong note: *"Property Act, 1882" is not one of the Acts in the document collection*.
+The model ignored it, but cited TPA-70 instead of TPA-63 (wrong section; E5). The fix (skip a match that lies
+inside a known Act name) is noted but not applied, because the submitted runs must be reproducible from this
+code. Earlier, during development, DEV-T3-0053/0054 ("a matter about defamation") were missed because a topic
+needed two content words; that was fixed before any real run. Other known failures: (a) a topic phrased in the user's own words ("my phone was snatched at gunpoint") does not match a
 section title, so memory gives only the topic words to the retriever; (b) a correction without a cue word
 ("It was 5 March.") is stored as a second date and both are shown, newest first; (c) "this section" after the
 user named two sections resolves to the latest one, which may not be the one they meant.
