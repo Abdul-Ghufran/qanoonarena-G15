@@ -24,7 +24,7 @@ M0+A1,2026,DEV-T4-0073,4,E1,E3,"gold ['PPC-238'] not in retrieved ['PPC-272', 'P
 M3+A0,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
 M3+A0,42,DEV-T2-0023,1,E5,,"cited [] (dropped by checker: ['PPC-17', 'PPC-365']); gold ['SHC-125697']"
 M3+A1,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
-M3+A1,42,DEV-T4-0072,5,E5,,cited ['TPA-115'] (dropped by checker: []); gold ['TPA-65']
+M3+A1,42,DEV-T4-0072,5,E2,E5,"amendment question answered with the note of section 115 (SFT answer template) instead of TPA-65 named by the user; cited TPA-115, gold ['TPA-65']"
 M0+A0,2026,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
 M0+A0,42,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
 M0+A0,42,DEV-T3-0059,4,E1,E3,"gold ['TPA-129'] not in retrieved ['SHC-122208', 'SHC-138431', 'TPA-133', 'TPA-14'] or memory"
@@ -57,5 +57,5 @@ M0+A1,2026,DEV-T3-0043,5,E1,E3,"gold ['CA-173'] not in retrieved ['CA-17', 'SHC-
 M0+A1,13,DEV-T4-0063,5,E1,E3,"gold ['PPC-132'] not in retrieved ['SHC-106015', 'SHC-107895', 'SHC-135973', 'SHC-137410', 'SHC-145906'] or memory"
 M3+A0,13,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
 M3+A0,42,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
-M3+A1,2026,DEV-T4-0072,5,E5,,cited ['TPA-115'] (dropped by checker: []); gold ['TPA-65']
+M3+A1,2026,DEV-T4-0072,5,E2,E5,"amendment question answered with the note of section 115 (SFT answer template) instead of TPA-65 named by the user; cited TPA-115, gold ['TPA-65']"
 M0+A0,42,DEV-T1-0002,1,E5,,"cited ['TPA-70', 'TPA-63'] (dropped by checker: []); gold ['TPA-63']"

@@ -1,11 +1,14 @@
 % Failure analysis (counts from ERRORS.csv via generated/errors.tex; traces from traces/).
-\paragraph{Where each version fails.} We labelled 60 failed practice-set turns (15 per version,
-spread over families and seeds; \texttt{ERRORS.csv}). The baseline fails mostly by \textbf{E1} (usually with E3 as the
+\paragraph{Where each version fails.} We labelled 60 failed practice-set turns (24 from M0+A0,
+18 from M0+A1, 10 from M3+A0 and 8 from M3+A1, spread over families and seeds; the memory versions
+have fewer failures to sample from; \texttt{ERRORS.csv}). The baseline fails mostly by \textbf{E1} (usually with E3 as the
 secondary code) and E5: the earlier turn that named the section has left the window, so retrieval for ``this section''
 returns unrelated judgments and the bot either abstains (E7) or answers from the wrong document.
 M3 removes nearly all E1/E3 failures; its remaining errors are E5 (right document, wrong detail) and
 one retrieval miss that no memory can fix (DEV-T1-0010: BM25 never ranks PPC-332 ``Hurt'' in the top
-five). With A1 the dominant new error is an \textbf{ungrounded citation}: \texttt{cite\_check} flagged
+five). For M3+A1, five of its eight labelled failures are E2 (an amendment question answered with the
+note of another section, see Trace 2) and the rest are the same retrieval miss. With A1 the dominant
+new error is an \textbf{ungrounded citation}: \texttt{cite\_check} flagged
 33\% of M0+A1 turns and 14\% of M3+A1 turns, against 4\% and 0.4\% without training.
 
 \paragraph{Why training hurts here.} The SFT targets are the gold answers, but the prompts were built

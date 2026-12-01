@@ -33,7 +33,30 @@ os.chdir(R)
 for split in ("dev", "test"):
     if glob.glob(f"traces/G15_*_{split}_*.jsonl"):
         sh(f"python scripts/replay_to_phoenix.py --group G15 --split {split} --limit-turns 400")
-time.sleep(20)
+
+
+def trace_counts():
+    q = b'{"query": "{ projects { edges { node { name traceCount } } } }"}'
+    req = urllib.request.Request("http://localhost:6006/graphql", data=q, headers={"Content-Type": "application/json"})
+    import json
+    d = json.load(urllib.request.urlopen(req, timeout=30))
+    return {e["node"]["name"]: e["node"]["traceCount"] for e in d["data"]["projects"]["edges"]}
+
+
+# Phoenix ingests OTLP spans asynchronously; wait until every project's trace count is stable.
+last, stable = None, 0
+for _ in range(80):
+    time.sleep(15)
+    try:
+        c = trace_counts()
+    except Exception as e:  # noqa: BLE001
+        print("count failed:", e, flush=True)
+        continue
+    print("trace counts:", c, flush=True)
+    stable = stable + 1 if c == last and len(c) >= 5 else 0
+    last = c
+    if stable >= 3:
+        break
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
@@ -54,13 +77,18 @@ with sync_playwright() as p:
     print("projects:", hrefs)
     for k, h in enumerate(hrefs[:8]):
         pg.goto("http://localhost:6006" + h, wait_until="networkidle")
-        time.sleep(6)
+        time.sleep(8)
         pg.screenshot(path=f"{shots}/{k + 2:02d}_project.png", full_page=False)
         rows = pg.locator("table tbody tr")
         if rows.count():
-            rows.first.click()
-            time.sleep(6)
-            pg.screenshot(path=f"{shots}/{k + 2:02d}_trace.png", full_page=False)
+            try:
+                pg.keyboard.press("Escape")
+                rows.nth(min(3, rows.count() - 1)).click(timeout=15000)
+                time.sleep(6)
+                pg.screenshot(path=f"{shots}/{k + 2:02d}_trace.png", full_page=False)
+            except Exception as e:  # noqa: BLE001
+                print("trace click failed:", h, e, flush=True)
+        pg.goto("about:blank")
     b.close()
 srv.terminate()
 print(os.listdir(shots))
