@@ -38,7 +38,7 @@ KERNELS = {
     "a0": {"smoke": True, "main_gpus": "0,1", "jobs": seeds_first(A0, "test") + seeds_first(A0, "dev")},
     # need the training kernel's output (the adapter)
     "a1test": {"main_gpus": "0,1", "jobs": seeds_first(A1, "test"), "sources": ["train"], "stop_starting_after": 9.5},
-    "a1dev": {"main_gpus": "0,1", "jobs": seeds_first(A1, "dev"), "sources": ["train"],
+    "a1dev2": {"main_gpus": "0,1", "jobs": seeds_first(A1, "dev") + ["M3+A0:dev:2026"], "sources": ["train"],
               "experiments": {"G15nolaw": {"QA_M3_VARIANT": "nolaw"}, "G15b128": {"QA_M3_BUDGET": "128"}}},
 }
 
