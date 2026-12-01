@@ -1,0 +1,61 @@
+config,seed,session_id,turn,code,secondary_code,note
+M0+A0,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A0,42,DEV-T2-0034,1,E5,,"right document seen but answer misses keywords ['dismissed']: The Sindh High Court converted the petition into an appeal and allowed it, directing that "
+M0+A0,42,DEV-T3-0045,4,E1,E3,"gold ['PPC-145'] not in retrieved ['SHC-122208', 'SHC-142284', 'SHC-146109'] or memory"
+M0+A0,42,DEV-T4-0070,4,E1,E3,"gold ['AA-27'] not in retrieved ['PPC-272', 'SHC-106015', 'SHC-122208', 'SHC-146109'] or memory"
+M0+A0,42,DEV-T5-0091,1,E6,,answered instead of abstaining; cited ['CPC-113']
+M0+A1,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A1,13,DEV-T2-0029,1,E5,,right document seen but answer misses keywords ['382']: The court considered PPC-342.
+M0+A1,13,DEV-T3-0051,5,E1,E3,"gold ['PPC-65'] not in retrieved ['SHC-106015', 'SHC-122208', 'SHC-138431', 'SHC-147751'] or memory"
+M0+A1,42,DEV-T4-0075,5,E1,E3,"gold ['PPC-53'] not in retrieved ['PPC-272', 'SHC-106015', 'SHC-122208', 'SHC-146109'] or memory"
+M3+A0,42,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M3+A0,13,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
+M3+A1,42,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M3+A1,42,DEV-T4-0076,5,E2,,"wrong amendment: gold keywords ['2016']; answer: Yes. The most recent amendment note for section 120 of the Pakistan Penal Code, 1860 reads"
+M0+A0,13,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
+M0+A0,42,DEV-T2-0033,1,E5,,right document seen but answer misses keywords ['302']: The provisions of law considered in Shahmir v. The State (Criminal Appeal 92/2019) include
+M0+A0,2026,DEV-T3-0059,4,E7,E1,said not sure; gold ['TPA-129'] was not retrieved
+M0+A0,2026,DEV-T4-0071,5,E7,E1,said not sure; gold ['PPC-230'] was not retrieved
+M0+A0,2026,DEV-T5-0091,1,E6,,answered instead of abstaining; cited ['CPC-113']
+M0+A1,13,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A1,13,DEV-T2-0033,1,E5,,right document seen but answer misses keywords ['302']: The court considered PPC-324.
+M0+A1,13,DEV-T3-0053,5,E1,E3,"gold ['PPC-499'] not in retrieved ['SHC-122208', 'SHC-138431', 'SHC-146109', 'SHC-148688'] or memory"
+M0+A1,2026,DEV-T4-0073,4,E1,E3,"gold ['PPC-238'] not in retrieved ['PPC-272', 'PPC-440', 'SHC-106015', 'SHC-107895', 'SHC-145906'] or memory"
+M3+A0,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M3+A0,42,DEV-T2-0023,1,E5,,"cited [] (dropped by checker: ['PPC-17', 'PPC-365']); gold ['SHC-125697']"
+M3+A1,2026,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M3+A1,42,DEV-T4-0072,5,E5,,cited ['TPA-115'] (dropped by checker: []); gold ['TPA-65']
+M0+A0,2026,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
+M0+A0,42,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
+M0+A0,42,DEV-T3-0059,4,E1,E3,"gold ['TPA-129'] not in retrieved ['SHC-122208', 'SHC-138431', 'TPA-133', 'TPA-14'] or memory"
+M0+A0,42,DEV-T4-0066,4,E7,E1,said not sure; gold ['TPA-5'] was not retrieved
+M0+A0,13,DEV-T5-0091,1,E6,,answered instead of abstaining; cited ['CPC-113']
+M0+A1,42,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A1,42,DEV-T2-0025,1,E5,,right document seen but answer misses keywords ['149']: The court considered PPC-302.
+M0+A1,13,DEV-T3-0044,4,E1,E3,"gold ['SRA-26'] not in retrieved ['SHC-122208', 'SHC-146109', 'SHC-147751'] or memory"
+M0+A1,2026,DEV-T4-0076,5,E1,E3,"gold ['PPC-376A'] not in retrieved ['SHC-106015', 'SHC-122208', 'SHC-144246', 'SHC-146109'] or memory"
+M3+A0,2026,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
+M3+A0,2026,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
+M3+A1,13,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M3+A1,2026,DEV-T4-0065,5,E2,,"wrong amendment: gold keywords ['2016']; answer: Yes. The most recent amendment note for section 104 of the Code of Civil Procedure, 1908 r"
+M0+A0,13,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A0,2026,DEV-T2-0031,1,E5,,"right document seen but answer misses keywords ['allowed']: The Sindh High Court, Karachi, on 16 March 2021, dismissed the Execution Application and h"
+M0+A0,13,DEV-T3-0050,4,E1,E3,"gold ['TPA-135'] not in retrieved ['SHC-122208', 'SHC-142284', 'TPA-12', 'TPA-133'] or memory"
+M0+A0,13,DEV-T4-0075,5,E7,E1,said not sure; gold ['PPC-53'] was not retrieved
+M0+A1,13,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The court considered PPC-409, PPC-420."
+M0+A1,42,DEV-T3-0052,5,E1,E3,"gold ['CA-52'] not in retrieved ['SHC-122208', 'SHC-146109', 'SHC-148688'] or memory"
+M0+A1,2026,DEV-T4-0072,5,E1,E3,"gold ['TPA-65'] not in retrieved ['SHC-106015', 'SHC-107895', 'SHC-135973', 'SHC-137410', 'SHC-145906'] or memory"
+M3+A0,42,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
+M3+A0,2026,DEV-T2-0033,1,E7,,said not sure; gold ['SHC-149333'] was retrieved
+M3+A1,13,DEV-T4-0072,5,E2,,"wrong amendment: gold keywords ['1929']; answer: Yes. The most recent amendment note for section 115 of the Transfer of Property Act, 1882 "
+M0+A0,42,DEV-T1-0010,1,E1,,"gold ['PPC-332'] not in retrieved ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'] or memory"
+M0+A0,13,DEV-T2-0033,1,E5,,right document seen but answer misses keywords ['302']: The provisions of law considered in Shahmir v. The State (Criminal Appeal 92/2019) include
+M0+A0,2026,DEV-T3-0057,4,E7,E1,said not sure; gold ['TPA-130'] was not retrieved
+M0+A0,2026,DEV-T4-0065,5,E1,E3,"gold ['CPC-104'] not in retrieved ['SHC-122208', 'SHC-135973', 'SHC-137410', 'SHC-140895'] or memory"
+M0+A1,2026,DEV-T2-0029,1,E5,,right document seen but answer misses keywords ['382']: The court considered PPC-342.
+M0+A1,2026,DEV-T3-0043,5,E1,E3,"gold ['CA-173'] not in retrieved ['CA-17', 'SHC-122208', 'SHC-138431', 'SHC-148688'] or memory"
+M0+A1,13,DEV-T4-0063,5,E1,E3,"gold ['PPC-132'] not in retrieved ['SHC-106015', 'SHC-107895', 'SHC-135973', 'SHC-137410', 'SHC-145906'] or memory"
+M3+A0,13,DEV-T1-0002,1,E5,,cited ['TPA-70'] (dropped by checker: []); gold ['TPA-63']
+M3+A0,42,DEV-T2-0027,1,E5,,"right document seen but answer misses keywords ['21', '467']: The provisions of law considered in Brendass Thomas D Lima & Ors v. THE STATE (Cr.Misc. 95"
+M3+A1,2026,DEV-T4-0072,5,E5,,cited ['TPA-115'] (dropped by checker: []); gold ['TPA-65']
+M0+A0,42,DEV-T1-0002,1,E5,,"cited ['TPA-70', 'TPA-63'] (dropped by checker: []); gold ['TPA-63']"

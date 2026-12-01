@@ -1,1 +1,46 @@
-\todo{failure analysis and two annotated traces, written after the runs}
+% Failure analysis (counts from ERRORS.csv via generated/errors.tex; traces from traces/).
+\paragraph{Where each version fails.} We labelled 60 failed practice-set turns (15 per version,
+spread over families and seeds; \texttt{ERRORS.csv}). The baseline fails mostly by \textbf{E1} (usually with E3 as the
+secondary code) and E5: the earlier turn that named the section has left the window, so retrieval for ``this section''
+returns unrelated judgments and the bot either abstains (E7) or answers from the wrong document.
+M3 removes nearly all E1/E3 failures; its remaining errors are E5 (right document, wrong detail) and
+one retrieval miss that no memory can fix (DEV-T1-0010: BM25 never ranks PPC-332 ``Hurt'' in the top
+five). With A1 the dominant new error is an \textbf{ungrounded citation}: \texttt{cite\_check} flagged
+33\% of M0+A1 turns and 14\% of M3+A1 turns, against 4\% and 0.4\% without training.
+
+\paragraph{Why training hurts here.} The SFT targets are the gold answers, but the prompts were built
+with M0 memory and the fixed retriever, and in 31\% of training turns the gold document was \emph{not}
+in the prompt (model-free probe, \texttt{scripts/memory\_probe.py}). The adapter therefore learned to
+produce the gold id and the answer template even when no document supports it---exactly the habit the
+citation monitor exists to catch. It also learned the fixed phrasing of the 307 T4 targets (``The most
+recent amendment note for section $N$ \dots reads: \dots''), which it sometimes completes from training
+memory instead of from the prompt.
+
+\paragraph{Trace 1 (success): DEV-T4-0061, M3+A0 vs M0+A0, seed 13.} Turn 1 names section 17 of
+the Pakistan Penal Code; turns 2--3 are filler; turn 4 asks ``Has this section been amended?''.
+With M0, the window holds only turns 2--3; the BM25 query has no section number, the five retrieved
+documents are unrelated judgments, and the bot answers ``The documents do not contain information
+regarding amendments to Section 17'' (E7). With M3, \texttt{memory\_read} resolves ``this section'' to
+\texttt{PPC-17}, writes its most recent amendment (1960, Central Laws (Statute Reform) Ordinance) into
+the memory block, and adds ``Pakistan Penal Code, 1860 section 17 Government'' to the retrieval hint;
+\texttt{PPC-17} is retrieved first and the answer cites \texttt{[PPC-17]} with the 1960 Ordinance
+(correct). \emph{Root cause of the fix:} the reference is resolved before retrieval, not after.
+
+\paragraph{Trace 2 (failure): DEV-T4-0076, M3+A1, seed 42.} The user named section 376A of the
+Pakistan Penal Code earlier and asks at turn 5 which law made the most recent change. Memory was
+right: \texttt{memory\_read} holds \texttt{[PPC-376A]} with ``Most recent amendment: year 2016, by:
+Ins.\ by Act XLIV of 2016'', and \texttt{PPC-376A} is the top retrieved document (BM25 55.7 vs 25.1).
+Yet the A1 model answered with the amendment note of \emph{section 120} (Law Reforms Ordinance, 1972)
+and cited \texttt{PPC-120}, which it had not seen this turn. \texttt{cite\_check} dropped the citation
+(\texttt{ungrounded: [PPC-120]}), so the error is visible in the trace, but the wrong text stayed (E2).
+\emph{Root cause:} the adapter, trained on prompts with M0 memory, never saw an M3 memory block and
+followed a memorised answer template instead of it; \texttt{PPC-120} appears in 7 training targets. The
+same pattern explains the drop of M3+A1 on T4 (accuracy 1.00 $\rightarrow$ 0.68).
+
+\paragraph{What we would change.} (1) Build the SFT data with the memory the adapter will run with
+(M3), and drop or re-target training turns whose gold document is not in the prompt, so the adapter is
+never rewarded for citing what it cannot see. (2) Let \texttt{cite\_check} also set
+\texttt{abstain} when \emph{every} citation was dropped and the text names a different section than the
+law in focus. (3) Fix the outside-law detector so that a match inside a known Act name (``Transfer of
+Property Act, 1882'') is ignored (DEV-T1-0002, see \texttt{MEMORY.md}). We did not apply these changes
+after the runs started, so that every submitted number is reproducible from the committed code.

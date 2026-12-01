@@ -64,7 +64,7 @@ for amendment or date questions; case facts for judgments), matter facts, then s
 768-token budget is reached. \texttt{retrieval\_hint} receives the Act, ``section $N$'' and
 title of the law in focus, the topic words, and for cases the title and outcome sentence, so
 the fixed BM25 retriever finds the right document. Memory used \memtokensMthree{} tokens per
-turn on average on the practice set.
+scored turn (81 over all turns) on the practice set, far below the budget.
 
 \subsection{Training}
 The training split gives 1{,}851 gold turns; \texttt{harness.build\_sft\_data} turns each
@@ -75,8 +75,8 @@ the DOCUMENTS part of the 240 longer prompts (gold-cited documents kept first), 
 truncated. \texttt{harness.leakage\_check} reports no overlap with evaluation questions. We
 train a QLoRA adapter (NF4 4-bit base, LoRA $r{=}16$, $\alpha{=}32$, dropout 0.05 on all
 attention and MLP projections) for 2 epochs at learning rate $2\times10^{-4}$ (cosine, 3\%
-warm-up), effective batch 8, max length 2{,}048, seed 13, completion-only loss, on one Kaggle
-T4 (\trainminutes{} minutes). Adapter: \url{https://huggingface.co/Abdul-Ghufran/qanoonarena-G15-A1}
+warm-up), effective batch 8, max length 2{,}048, seed 13, completion-only loss, data-parallel on
+two Kaggle T4 GPUs (\trainminutes{} minutes, 7.9 GPU-hours; \trainversions). Adapter: \url{https://huggingface.co/Abdul-Ghufran/qanoonarena-G15-A1}
 (hash \texttt{\adapterhash}).
 
 \subsection{Citation monitor}
@@ -139,6 +139,15 @@ Version & Tokens/turn & Latency p50 (ms) & Latency p95 (ms) & Training GPU-hours
 \bottomrule
 \end{tabular}
 \end{table}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/dashboard_dev.png}
+\caption{Dashboard of the four versions on the practice set (mean of 3 seeds; error bars: seed range;
+\texttt{scripts/dashboard.py}).}
+\label{fig:\groupid-dashboard}
+\end{figure}
 
 \section{Analysis}
 \label{sec:\groupid-analysis}
