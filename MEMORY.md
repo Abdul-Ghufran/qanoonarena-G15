@@ -37,13 +37,13 @@ Static law layer (from `harness/corpus` metadata): statute `--amended_by-->` ame
 | --- | --- |
 | What is read back for a new message? | The new message is linked first. Then: (a) "not in the collection" notes for sections/Acts that do not exist; (b) the law node in focus: named in this message, or, for "this section / the case / I mentioned earlier", the latest law the user named; its amendment timeline (with before/after the matter date) only when the question is about amendments or dates; case facts (date, outcome, cited sections) for judgments; (c) dated facts, parties and the topic (with its best-matching statute title); (d) the user's statements, only those marked remember/correction or relevant to a back-reference. |
 | How is it ordered or ranked? | Priority: missing-law notes > law in focus > matter facts > statements > other laws. Statements are ranked by remember/correction flag, then word overlap with the question, then recency. |
-| What is dropped first when it does not fit `memory_budget_tokens`? | Lowest priority blocks first (other laws, then statements); a block that does not fit is cut line by line. Typical use is 74 tokens (dev), far below the 768 budget. |
+| What is dropped first when it does not fit `memory_budget_tokens`? | Lowest priority blocks first (other laws, then statements); a block that does not fit is cut line by line. Typical use is 81 tokens per turn in the real practice-set runs (dashboard), far below the 768 budget. |
 | What do we add to `retrieval_hint`, and why? | Act name + "section N" + title of the law in focus, the topic words, and for cases the title plus the judgment's outcome sentence. The fixed BM25 retriever then finds the right section even when the question only says "this section" (dev: gold document retrieved or in memory for 98.8% of gold turns vs 48.7% with M0). |
 
 ## 4. State versus memory
 Retrieved documents, the raw model output, token counts and citation-check flags stay in the LangGraph
 turn state and in the trace only. Memory holds deliberate, typed facts from the user plus links into the
-law layer, so it stays small (74 tokens on average) and never repeats a wrong answer back to the model.
+law layer, so it stays small (81 tokens per turn on average) and never repeats a wrong answer back to the model.
 
 ## 5. Three example conversations
 The memory text below is copied from the `memory_read` spans of our traces
