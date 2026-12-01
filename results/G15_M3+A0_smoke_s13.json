@@ -1,0 +1,31 @@
+{
+  "run_id": "G15_M3+A0_smoke_s13_20261130-233049",
+  "group_id": "G15",
+  "config": "M3+A0",
+  "memory": "M3",
+  "adapter": "A0",
+  "seed": 13,
+  "split": "smoke",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 30,
+  "wall_clock_s": 687.6,
+  "python": "3.13.16",
+  "summary": {
+    "score": 97.17,
+    "accuracy": 0.9667,
+    "citation_f1": 0.9167,
+    "abstain_f1": 1.0,
+    "memory_recall": 1.0,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1465.1,
+    "latency_p50_ms": 6545,
+    "latency_p95_ms": 14181,
+    "ungrounded_rate": 0,
+    "n_turns": 30
+  },
+  "warning": ""
+}
