@@ -15,3 +15,4 @@ logs/
 data_sft_fit.jsonl
 kaggle_build/
 kaggle_out/
+gcr_submission/
