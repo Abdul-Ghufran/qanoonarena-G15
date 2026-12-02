@@ -20,9 +20,7 @@
 Memory effect +33.9 (significant); training effect -3.5 (not significant), explained in the report.
 
 ## Left for you (about 30 minutes)
-1. **Group members**: in `report/section.tex` line 21 replace "Member Two, Member Three" with the real names, and
-   write the three Contributions lines near the end (they are the only red TODOs in the PDF). Then recompile:
-   `python kaggle/latex.py` (or Overleaf: upload the `report/` folder, compile `section.tex`).
+1. ~~Group members and contributions~~ done (in `report/section.tex`, PDF recompiled).
 2. **Skim `ERRORS.csv`** (optional): codes were proposed by `scripts/propose_errors.py` and then checked against the
    traces (two rows corrected). Change any code you disagree with (E1–E8 are defined at the top of that script).
 3. **Give the TA access**: GitHub repo -> Settings -> Collaborators -> add the TA's username.

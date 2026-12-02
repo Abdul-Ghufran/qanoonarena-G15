@@ -18,7 +18,7 @@
 \newcommand{\groupid}{G15}
 \newcommand{\memtype}{M3 (temporal graph memory)}
 \newcommand{\traintype}{A1 (QLoRA SFT)}
-\newcommand{\members}{Abdul Ghufran, Member Two, Member Three}
+\newcommand{\members}{Abdul Ghufran (23i-0576), Aleeza Azhar (23i-0765), Hudiya e Zahra (23i-0761)}
 % ----------------------------------------------------------------------
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \input{generated/numbers.tex}
@@ -182,9 +182,20 @@ training-prompt shortening and run orchestration are listed in \texttt{DEVIATION
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
-\item \todo{Abdul Ghufran: what they built, ran and wrote.}
-\item \todo{Member Two: ...}
-\item \todo{Member Three: ...}
+\item \textbf{Abdul Ghufran (23i-0576):} M3 temporal graph memory and the static law layer
+(\texttt{agent/memory/m3\_temporal.py}, \texttt{law\_graph.py}); SFT data fitting and QLoRA training
+of the A1 adapter on Kaggle (\texttt{scripts/fit\_sft.py}, \texttt{train\_sft.py}); the Kaggle run
+pipeline (\texttt{kaggle/}, \texttt{scripts/run\_jobs.py}) and all evaluation runs on the practice set
+and the secret test; \texttt{MEMORY.md}, \texttt{MODEL\_CARD.md}; report sections Method and Results.
+\item \textbf{Aleeza Azhar (23i-0765):} wrote the group's Step~1 test questions
+(\texttt{contrib/G15.jsonl}); the citation monitor \texttt{agent/cite\_check.py}; labelled and checked
+the 60 failed turns in \texttt{ERRORS.csv} (\texttt{scripts/propose\_errors.py}); the failure analysis
+and the two annotated traces; report section Analysis.
+\item \textbf{Hudiya e Zahra (23i-0761):} monitoring: dashboards (\texttt{scripts/dashboard.py}), the
+Phoenix trace replay and screenshots (\texttt{scripts/replay\_to\_phoenix.py}); the model-free memory
+probe (\texttt{scripts/memory\_probe.py}) and the Step~5 memory experiment (no law attributes, budget
+128); trace bundles and \texttt{DEVIATIONS.md}; report numbers (\texttt{scripts/report\_numbers.py}),
+Limitations, and compiling the report.
 \end{itemize}
 
 \appendix
